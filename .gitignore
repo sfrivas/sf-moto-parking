@@ -14,3 +14,4 @@ __pycache__/
 # Local sandbox utilities and deployment archives
 /rex-sbx-setup/
 /*.zip
+/*.zip.sha256

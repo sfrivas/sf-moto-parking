@@ -9,7 +9,8 @@
     "test": "node --test",
     "test:browser": "node scripts/browser-check.mjs",
     "test:mobile": "node scripts/mobile-check.mjs",
-    "build:pages": "npm test && vite build --mode pages"
+    "build:pages": "npm test && vite build --mode pages",
+    "package:pages": "npm run build:pages && python3 scripts/package-pages.py"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.5",

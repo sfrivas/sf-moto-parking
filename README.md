@@ -50,22 +50,23 @@ Automatic search framing fits both coordinates up to zoom 19. Manual zoom goes t
 
 ## Deploy on Cloudflare Pages Free
 
-Use [Pages Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/) for automatic deployments. A private GitHub repository works. The deployed site and everything in `dist/` are public by default.
+This repository uses SHA-256 Git objects. [Cloudflare Pages currently supports only SHA-1 repositories for its built-in Git integration](https://developers.cloudflare.com/pages/platform/known-issues/#git-configuration). Use [Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) to publish the built site independently of Git.
 
-1. In [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages), choose **Create application**, then **Continue to Pages** or **Get started** at the bottom.
-2. Choose **Import an existing Git repository**. Connect GitHub and grant Cloudflare access to just this repository. Select the repository and choose **Begin setup**.
-3. Use the settings below, then select **Save and Deploy**.
+### Build a release
 
-| Setting | Value |
-| --- | --- |
-| Project name | `sf-moto-parking` if available |
-| Production branch | `main` |
-| Framework preset | None |
-| Build command | `npm run build:pages` |
-| Build output directory | `dist` |
-| Root directory | Leave blank |
-| Environment variables | None required |
+Use Node 22, npm and Python 3.9+ from the project root.
 
-The Pages build uses Node 22, runs the unit tests, and builds with Photon via `.env.pages`. To use local search instead, set `VITE_SEARCH_PROVIDER=local` in Pages and redeploy. Keep secrets out of Vite variables. The build uses the committed parking snapshot and map tiles without calling data providers.
+```sh
+npm ci
+npm run package:pages
+```
 
-Open the HTTPS URL from the deployment log and check a street address, parking filters, and Satellite mode. Pushes to `main` publish to production. Other branches get preview URLs by default. To revert a release, open **Deployments**, find a known good production deployment, and choose **Rollback to this deployment**. Revert the corresponding code in Git before the next production build.
+This runs the tests, builds with Photon via `.env.pages`, and creates `sf-moto-parking-pages.zip` with a SHA-256 checksum file. On macOS, verify the archive with `shasum -a 256 -c sf-moto-parking-pages.zip.sha256`. For local search, use `VITE_SEARCH_PROVIDER=local npm run package:pages`. Build-time settings are compiled into the site. Keep secrets out of Vite variables.
+
+### Publish
+
+1. Open [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages), choose **Create application**, and select **Get started** or **Continue to Pages** in the Pages section.
+2. Choose **Drag and drop your files**, enter `sf-moto-parking` if available, and upload `sf-moto-parking-pages.zip`. The file contains only the public site.
+3. Select **Deploy site** and open the assigned HTTPS address. Check autocomplete, parking filters, and satellite imagery.
+
+Git pushes alone do not deploy this site. For updates, build a new archive and use **Create a new deployment** in the same Pages project. Direct Upload also supports [external CI using Wrangler](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/). To roll back, open **Deployments**, find a known good production deployment and select **Rollback to this deployment**.
