@@ -1,0 +1,24 @@
+{
+  "name": "sf-moto-parking",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test",
+    "test:browser": "node scripts/browser-check.mjs",
+    "test:mobile": "node scripts/mobile-check.mjs",
+    "build:pages": "npm test && vite build --mode pages"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.5",
+    "lucide": "^0.525.0",
+    "ol": "^10.11.0",
+    "ol-mapbox-style": "^13.11.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.52.0",
+    "vite": "^6.3.5"
+  }
+}

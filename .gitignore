@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.DS_Store
+
+# Local environment and hosting credentials
+.env
+.env.*
+!.env.pages
+.dev.vars*
+.wrangler/
+__pycache__/
+*.pem
+*.key
+# Local sandbox utilities and deployment archives
+/rex-sbx-setup/
+/*.zip

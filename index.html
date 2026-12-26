@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>MotoPark SF · Find motorcycle parking in San Francisco</title>
+    <link rel="icon" href="/moto.svg" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/" aria-label="MotoPark SF home"
+        ><img src="/moto.svg" alt="" />MotoPark<span>SF</span></a
+      >
+      <div id="search">
+        <div class="field">
+          <i data-lucide="search"></i>
+          <input
+            id="address"
+            type="search"
+            placeholder="Search SF places or addresses"
+            aria-label="Search SF places or addresses"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="matches"
+            autocomplete="off"
+            spellcheck="false"
+            enterkeyhint="search"
+          />
+          <kbd>/</kbd>
+          <button id="clear" hidden aria-label="Clear search"><i data-lucide="x"></i></button>
+        </div>
+        <div
+          class="panel"
+          id="matches"
+          role="listbox"
+          aria-label="San Francisco places and addresses"
+          hidden
+        ></div>
+      </div>
+      <div class="city"><i data-lucide="map-pin"></i>San Francisco, CA</div>
+      <button id="info" title="About MotoPark SF" aria-label="About MotoPark SF">
+        <i data-lucide="info"></i>
+      </button>
+    </header>
+    <main>
+      <div id="map" aria-label="San Francisco motorcycle parking map"></div>
+      <div class="panel" id="basemap" role="group" aria-label="Map view">
+        <button aria-pressed="true" id="streets">Map</button>
+        <button aria-pressed="false" id="satellite">Satellite</button>
+      </div>
+      <div id="controls">
+        <button class="panel" id="reset" title="Show city overview" aria-label="Show city overview">
+          <i data-lucide="scan"></i>
+        </button>
+        <div class="panel">
+          <button id="plus" title="Zoom in" aria-label="Zoom in"><i data-lucide="plus"></i></button>
+          <button id="minus" title="Zoom out" aria-label="Zoom out">
+            <i data-lucide="minus"></i>
+          </button>
+        </div>
+      </div>
+      <div class="panel" id="legend" aria-label="Parking types">
+        <button aria-pressed="true" id="metered">
+          <span class="symbol" aria-hidden="true"></span>Metered
+        </button>
+        <button aria-pressed="true" id="unmetered">
+          <span class="symbol free" aria-hidden="true"></span>Unmetered
+        </button>
+      </div>
+      <section class="panel" id="details" aria-live="polite" hidden>
+        <button id="close" aria-label="Close parking details"><i data-lucide="x"></i></button>
+        <div id="caption"></div>
+        <h2 id="street"></h2>
+        <div id="metadata"></div>
+        <a id="directions" target="_blank" rel="noopener noreferrer"
+          ><i data-lucide="navigation"></i>Get directions</a
+        >
+      </section>
+      <div role="status" class="panel" id="status" hidden></div>
+      <div role="status" class="panel" id="imagery-status" hidden></div>
+    </main>
+    <dialog>
+      <form method="dialog">
+        <button aria-label="Close about"><i data-lucide="x"></i></button>
+      </form>
+      <img src="/moto.svg" width="44" alt="" />
+      <h2>About MotoPark SF</h2>
+      <p>
+        Enter a San Francisco place name or address to find the closest motorcycle parking. The
+        dotted line shows straight-line distance in miles. Walking and riding distances may differ.
+      </p>
+      <p>
+        Use the legend to filter by meter type. Zoom in to see individual meters and select a marker
+        to inspect a location.
+      </p>
+      <p>
+        Parking comes from the
+        <a
+          href="https://sfgov.maps.arcgis.com/apps/mapviewer/index.html?webmap=211b2c897e744219ac68a52c295a200a"
+          target="_blank"
+          rel="noopener noreferrer"
+          >SFMTA motorcycle parking map</a
+        >.
+        <span id="search-source"
+          >Addresses come from DataSF. Place names, addresses and parking data are saved
+          locally.</span
+        >
+      </p>
+      <p>
+        Numbers on the map show total spaces, not live availability. A dash means the count is
+        unknown. Check posted signs for rates and restrictions.
+      </p>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
