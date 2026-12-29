@@ -883,7 +883,7 @@ header:has(#google-status:not(:empty)) {
   #google-card {
     flex: 0 1 auto;
     width: max-content;
-    min-width: 180px;
+    min-width: 300px;
   }
   #google-selection {
     container-type: inline-size;
