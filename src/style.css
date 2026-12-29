@@ -460,6 +460,9 @@ h2 {
 #directions {
   margin-top: 18px;
   gap: 8px;
+}
+#directions,
+#google-selection button {
   font-size: 15px;
   font-weight: 600;
   background: var(--blue);
@@ -470,7 +473,8 @@ h2 {
 #directions svg {
   width: 18px;
 }
-#directions:hover {
+#directions:hover,
+#google-selection button:hover {
   background: #124adb;
 }
 #status {
@@ -861,12 +865,7 @@ gmp-place-details-compact {
   color-scheme: light;
 }
 #google-selection button {
-  color: var(--blue);
-  font-size: 14px;
-  font-weight: 600;
-  min-height: 44px;
-  padding: 0 4px;
-  border-radius: 10px;
+  padding: 0 clamp(12px, 3vw, 20px);
 }
 header:has(#google-status:not(:empty)) {
   height: auto;
