@@ -10,10 +10,12 @@
     "test:browser": "node scripts/browser-check.mjs",
     "test:mobile": "node scripts/mobile-check.mjs",
     "build:pages": "npm test && vite build --mode pages",
-    "package:pages": "npm run build:pages && python3 scripts/package-pages.py"
+    "package:pages": "npm run build:pages && python3 scripts/package-pages.py",
+    "test:google": "node scripts/google-check.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.5",
+    "@googlemaps/js-api-loader": "^2.1.3",
     "lucide": "^0.525.0",
     "ol": "^10.11.0",
     "ol-mapbox-style": "^13.11.0"

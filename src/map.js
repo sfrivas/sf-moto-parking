@@ -201,9 +201,10 @@ export function createMap(onSelect, onError) {
       destination = target
       pin.hidden = line.hidden = badge.hidden = !target
       if (target) {
+        const destinationLabel = [target.name, target.address].filter(Boolean).join(', ')
         pin.setAttribute(
           'aria-label',
-          'Destination at ' + [target.name, target.address].filter(Boolean).join(', '),
+          destinationLabel ? 'Destination at ' + destinationLabel : 'Selected destination',
         )
         badge.textContent = label
       }

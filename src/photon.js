@@ -1,5 +1,7 @@
+import { bounds as area } from './geo.js'
+
 // Photon expects longitude, latitude, in southwest then northeast order.
-const bounds = [-122.533607, 37.706742, -122.347527, 37.812056]
+const bounds = [area.west, area.south, area.east, area.north]
 
 function destination(feature) {
   const p = feature?.properties
