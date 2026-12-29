@@ -871,3 +871,22 @@ header:has(#google-status:not(:empty)) {
   height: auto;
   min-height: 84px;
 }
+
+@media (min-width: 961px) {
+  #search:has(#google-selection:not([hidden])) {
+    flex: 1;
+  }
+  /* Size the card from its contents and let the row handle container queries. */
+  gmp-place-details-compact {
+    container-type: normal;
+  }
+  #google-card {
+    flex: 0 1 auto;
+    width: max-content;
+    min-width: 180px;
+  }
+  #google-selection {
+    container-type: inline-size;
+    gap: 12px;
+  }
+}
