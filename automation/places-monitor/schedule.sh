@@ -13,6 +13,6 @@ if gcloud scheduler jobs describe "$job" --location="$region" --project="$projec
   action=update
 fi
 gcloud scheduler jobs "$action" http "$job" --location="$region" --project="$project" \
-  --schedule='*/5 * * * *' --time-zone=Etc/UTC --uri="$url/" --http-method=POST \
+  --schedule='0 0,12 * * *' --time-zone=America/Los_Angeles --uri="$url/" --http-method=POST \
   --oidc-service-account-email="$account" --oidc-token-audience="$url" \
   --attempt-deadline=150s --max-retry-attempts=2 --min-backoff=30s --max-backoff=120s --quiet
