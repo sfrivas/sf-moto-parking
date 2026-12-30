@@ -36,7 +36,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Test and build a Google release
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build application
         env:
           VITE_SEARCH_PROVIDER: google
           VITE_GOOGLE_MAPS_API_KEY: ${{ github.ref == 'refs/heads/main' && secrets.VITE_GOOGLE_MAPS_API_KEY || 'test-only' }}
@@ -45,8 +48,13 @@ jobs:
             echo "Missing production Google browser key"
             exit 1
           fi
-          npm run package:pages
-          sha256sum -c sf-moto-parking-pages.zip.sha256
+          npm run build -- --mode pages
+
+      - name: Package application
+        run: python3 scripts/package-pages.py
+
+      - name: Verify release checksum
+        run: sha256sum -c sf-moto-parking-pages.zip.sha256
 
       - name: Validate Worker assets
         run: |
