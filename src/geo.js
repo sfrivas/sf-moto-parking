@@ -1,3 +1,5 @@
+export const bounds = { west: -122.533607, south: 37.706742, east: -122.347527, north: 37.812056 }
+
 const radians = Math.PI / 180
 
 export function miles(a, b) {

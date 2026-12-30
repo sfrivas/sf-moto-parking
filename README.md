@@ -1,6 +1,6 @@
 # MotoPark SF
 
-Find the nearest motorcycle parking to a place or street address in San Francisco. This is a static Vite app using OpenLayers and local data. Neither search provider requires an API key. Local search works without external services. The optional directions link opens Google Maps with the parking coordinates.
+Find the nearest motorcycle parking to a place or street address in San Francisco. This is a static Vite app using OpenLayers and local data. Local and Photon search need no API key. Google search requires a restricted browser key. Local search works without external services. The optional directions link opens Google Maps with the parking coordinates.
 
 ## Run locally
 
@@ -13,13 +13,26 @@ Run one of these commands from the project root. Restart the server to switch pr
 ```sh
 VITE_SEARCH_PROVIDER=local npm run dev -- --port 5173 --strictPort
 VITE_SEARCH_PROVIDER=photon npm run dev -- --port 5173 --strictPort
+VITE_SEARCH_PROVIDER=google npm run dev -- --port 5173 --strictPort
 ```
 
 For a static deployment, set the same environment variable when running `npm run build`. The choice is compiled into the build.
 
 Photon sends the query to [Komoot’s public Photon service](https://github.com/komoot/photon) after a 350 ms pause, starting at two characters. Searches use OpenStreetMap data and a longitude-first bounding box of `-122.533607,37.706742,-122.347527,37.812056`. Results must be inside those bounds and have San Francisco as the city. This excludes locations without city metadata. Photon may show different names, postal codes, coordinates or rankings than the local index. Service outages and rate limits show a search error. There is no automatic switch to local search.
 
-Both modes use the same bundled parking data, street map tiles, and distance calculation. The optional Satellite view loads aerial imagery over the internet. The About panel identifies the active search source.
+All three modes use the same bundled parking data, street map tiles, and distance calculation. The optional Satellite view loads aerial imagery over the internet. The About panel identifies the active search source.
+
+### Google Places UI Kit
+
+1. In a billing-enabled Google Cloud project, enable [Places UI Kit](https://developers.google.com/maps/documentation/javascript/places-ui-kit/get-started) and Maps JavaScript API. Restrict a browser key to these APIs and the website `http://localhost:5173/*`. Set quotas and billing alerts as appropriate. A browser key is visible to visitors.
+2. Add `VITE_GOOGLE_MAPS_API_KEY=your_browser_key` to the ignored file `.env.local`. Run the Google command above and visit http://localhost:5173. Use a separate restricted key for each deployed environment.
+3. Try DIAKADI, 290 Division St and SPIN. Verify the destination card, dotted line, mileage and nearest parking. Tap **Change** to start over.
+
+The [Basic Autocomplete element](https://developers.google.com/maps/documentation/javascript/places-ui-kit/basic-autocomplete) sends searches to Google and limits predictions to the same rectangle as Photon. Google controls the suggestions, including any that fall just outside the city inside this rectangle. The visible compact Place Details component uses the selected ID. The app validates its coordinates against the rectangle and San Francisco County before mapping. Google controls both widgets and their attribution. No standard Places API requests or Google map instances are used. See [sections 15 and 16 of the service terms](https://cloud.google.com/maps-platform/terms/maps-service-terms) and [pricing](https://developers.google.com/maps/billing-and-pricing/pricing). A failed request never forwards the query to a different service.
+
+The county polygon in `src/data/sf-county.json` comes from the [US Census Bureau TIGERweb county layer](https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1/query?where=GEOID%3D%2706075%27&outFields=NAME&outSR=4326&geometryPrecision=6&f=geojson), GEOID 06075, WGS84. It is bundled with the Google build. No runtime Census request is needed.
+
+Run `npm run test:google` for Chromium and WebKit integration tests using a temporary Vite server and simulated Google responses. These tests need no key or billable requests. Real search coverage, credentials, attribution and mobile keyboard behavior require a live check.
 
 ## Data and matching
 
@@ -48,7 +61,15 @@ The checks emulate Galaxy S24, Pixel 9, iPhone 16e, and iPhone 17 Pro in both or
 
 Automatic search framing fits both coordinates up to zoom 19. Manual zoom goes to 21. Tapping a parking marker directly preserves an already closer view.
 
-## Deploy on Cloudflare Pages Free
+## Update the existing Cloudflare Worker
+
+The [live Worker](https://sf-moto-parking.stephenfrivas.workers.dev/) serves static files. The GitHub Actions workflow in `.github/workflows/worker.yml` tests pull requests with a placeholder key and runs a Wrangler dry run. Pushes to `main` build with Google search and deploy to the existing Worker. You can also run the workflow manually from `main`. The workflow fetches the exact SHA-256 revision and verifies the release ZIP checksum.
+
+The repository secrets are `VITE_GOOGLE_MAPS_API_KEY` (a browser key restricted to the live site and the two Google APIs), `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (Workers Scripts Write for the Cloudflare account). Only the deploy step receives the Cloudflare credentials. Never put the deployment token in a Vite variable.
+
+Check the Actions run, then test a place and a street address on the live site. To roll back, open the Worker’s **Deployments** tab, select the previous working version and choose **Rollback**. Revert the faulty change in Git before the next deployment.
+
+## Alternative deployment on Cloudflare Pages Free
 
 This repository uses SHA-256 Git objects. [Cloudflare Pages currently supports only SHA-1 repositories for its built-in Git integration](https://developers.cloudflare.com/pages/platform/known-issues/#git-configuration). Use [Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) to publish the built site independently of Git.
 
@@ -69,4 +90,4 @@ This runs the tests, builds with Photon via `.env.pages`, and creates `sf-moto-p
 2. Choose **Drag and drop your files**, enter `sf-moto-parking` if available, and upload `sf-moto-parking-pages.zip`. The file contains only the public site.
 3. Select **Deploy site** and open the assigned HTTPS address. Check autocomplete, parking filters, and satellite imagery.
 
-Git pushes alone do not deploy this site. For updates, build a new archive and use **Create a new deployment** in the same Pages project. Direct Upload also supports [external CI using Wrangler](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/). To roll back, open **Deployments**, find a known good production deployment and select **Rollback to this deployment**.
+The workflow above targets Workers only. For updates, build a new archive and use **Create a new deployment** in the same Pages project. Direct Upload also supports [external CI using Wrangler](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/). To roll back, open **Deployments**, find a known good production deployment and select **Rollback to this deployment**.

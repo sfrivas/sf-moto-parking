@@ -460,6 +460,9 @@ h2 {
 #directions {
   margin-top: 18px;
   gap: 8px;
+}
+#directions,
+#google-selection button {
   font-size: 15px;
   font-weight: 600;
   background: var(--blue);
@@ -470,7 +473,8 @@ h2 {
 #directions svg {
   width: 18px;
 }
-#directions:hover {
+#directions:hover,
+#google-selection button:hover {
   background: #124adb;
 }
 #status {
@@ -806,5 +810,83 @@ dialog p {
   }
   .ol-attribution li {
     font-size: 9px;
+  }
+}
+
+/* The selected place replaces the input so attribution stays visible on small screens. */
+#search {
+  min-width: 0;
+}
+gmp-basic-place-autocomplete {
+  display: block;
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  color-scheme: light;
+  background: #f5f7fa;
+  border: 1px solid #dfe3ea;
+  border-radius: 14px;
+}
+gmp-basic-place-autocomplete:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px #215cf51c;
+}
+#google-status:not(:empty) {
+  font-size: 13px;
+  color: #465365;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+header:has(#google-selection:not([hidden])) {
+  height: auto;
+  padding-block: 8px;
+}
+#search:has(#google-selection:not([hidden])),
+#search:has(#google-status:not(:empty)) {
+  position: relative;
+  left: auto;
+  transform: none;
+  margin-inline: auto;
+}
+#google-selection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+#google-card {
+  flex: 1;
+  min-width: 0;
+  max-width: 500px;
+}
+gmp-place-details-compact {
+  display: block;
+  width: 100%;
+  color-scheme: light;
+}
+#google-selection button {
+  padding: 0 clamp(12px, 3vw, 20px);
+}
+header:has(#google-status:not(:empty)) {
+  height: auto;
+  min-height: 84px;
+}
+
+@media (min-width: 961px) {
+  #search:has(#google-selection:not([hidden])) {
+    flex: 1;
+  }
+  /* Size the card from its contents and let the row handle container queries. */
+  gmp-place-details-compact {
+    container-type: normal;
+  }
+  #google-card {
+    flex: 0 1 auto;
+    width: max-content;
+    min-width: 300px;
+  }
+  #google-selection {
+    container-type: inline-size;
+    gap: 12px;
   }
 }
