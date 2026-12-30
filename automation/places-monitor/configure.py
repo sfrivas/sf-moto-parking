@@ -24,7 +24,8 @@ def policy(channel):
                 "aggregations": [{"alignmentPeriod": "1800s", "perSeriesAligner": "ALIGN_MAX"}],
             },
         }],
-        "alertStrategy": {"notificationPrompts": ["OPENED"], "autoClose": "3600s"},
+        # Keep incidents open across a 13-hour fall-back interval and one missed run.
+        "alertStrategy": {"notificationPrompts": ["OPENED"], "autoClose": "93600s"},
         "notificationChannels": [channel],
         "documentation": {
             "mimeType": "text/markdown",

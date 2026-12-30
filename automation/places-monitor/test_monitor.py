@@ -38,16 +38,20 @@ class UsageTest(unittest.TestCase):
 
     def test_all_used_in_one_day_and_overage(self):
         call = Mock(return_value={"timeSeries": [usage(SESSION, 10000), usage(QUERY, 10040)]})
-        self.assertEqual(monitor.daily_caps(call, local("2027-02-02T00:05")),
+        self.assertEqual(monitor.daily_caps(call, local("2027-02-02T00:00")),
                          {"autocomplete": 0, "place_queries": 0})
 
-    def test_close_before_midnight_and_reset_on_first(self):
-        call = Mock()
-        for time in ("2026-12-31T23:55", "2027-01-01T00:04"):
+    def test_midnight_and_noon_apply_remaining_allowance(self):
+        for time in ("2027-01-02T00:00", "2027-01-02T12:00"):
+            call = Mock(return_value={"timeSeries": [usage(SESSION, 2000)]})
             self.assertEqual(monitor.daily_caps(call, local(time)),
-                             {"autocomplete": 0, "place_queries": 0})
-        self.assertEqual(monitor.daily_caps(call, local("2027-01-01T12:00")),
-                         {"autocomplete": 10000, "place_queries": 10000})
+                             {"autocomplete": 8000, "place_queries": 10000})
+
+    def test_first_day_resets_immediately(self):
+        call = Mock()
+        for time in ("2027-01-01T00:00", "2027-01-01T12:00"):
+            self.assertEqual(monitor.daily_caps(call, local(time)),
+                             {"autocomplete": 10000, "place_queries": 10000})
         call.assert_not_called()
 
     def test_pacific_daylight_saving(self):
@@ -63,7 +67,7 @@ class UsageTest(unittest.TestCase):
             {"timeSeries": [usage(SESSION, 1), usage("ignored", 345)]},
             {"timeSeries": [usage(QUERY, 1)]}, {},
         ])
-        summary = monitor.publish(call, "test", local("2027-01-01T00:15"))
+        summary = monitor.publish(call, "test", local("2027-01-01T12:00"))
         self.assertEqual(summary["2026-12"]["autocomplete"], 10000)
         self.assertEqual(summary["2027-01"], {"autocomplete": 0, "place_queries": 1})
         self.assertIn("pageToken=next", call.call_args_list[1].args[0])
@@ -97,6 +101,7 @@ class UsageTest(unittest.TestCase):
         self.assertEqual(condition["comparison"], "COMPARISON_GT")
         self.assertEqual(condition["thresholdValue"], 9999)
         self.assertEqual(policy["alertStrategy"]["notificationPrompts"], ["OPENED"])
+        self.assertGreater(int(policy["alertStrategy"]["autoClose"][:-1]), 13 * 3600)
         self.assertEqual(policy["notificationChannels"], ["owner"])
 
 

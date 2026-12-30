@@ -27,8 +27,8 @@ FILTER = (
 def windows(now):
     local = now.astimezone(PACIFIC)
     first = local.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    # Monitoring samples each minute and can take several more minutes to publish.
-    if local < first + timedelta(hours=1):
+    # Recheck the previous month at noon on day one for late midnight samples.
+    if local.day == 1:
         yield (first - timedelta(days=1)).replace(day=1), first
     if local > first:
         yield first, now
@@ -80,9 +80,6 @@ def publish(call, project, now):
 def daily_caps(call, now):
     local = now.astimezone(PACIFIC)
     today = local.replace(hour=0, minute=0, second=0, microsecond=0)
-    # Lock the daily counter across its Pacific reset until monitoring catches up.
-    if (local.hour == 23 and local.minute >= 55) or (local.hour == 0 and local.minute < 5):
-        return dict.fromkeys(COUNTERS.values(), 0)
     first = today.replace(day=1)
     used = totals(call, first, today) if today > first else {}
     # Google counts today's use against this cap. Subtract completed days only.
