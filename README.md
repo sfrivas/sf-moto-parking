@@ -61,6 +61,10 @@ The checks emulate Galaxy S24, Pixel 9, iPhone 16e, and iPhone 17 Pro in both or
 
 Automatic search framing fits both coordinates up to zoom 19. Manual zoom goes to 21. Tapping a parking marker directly preserves an already closer view.
 
+## Google Places usage
+
+[Monthly Places quota controller](automation/places-monitor/README.md) documents the separate Google Cloud service, daily rollover, and email alerts.
+
 ## Update the existing Cloudflare Worker
 
 The [live Worker](https://sf-moto-parking.stephenfrivas.workers.dev/) serves static files. The GitHub Actions workflow in `.github/workflows/worker.yml` tests pull requests with a placeholder key and runs a Wrangler dry run. Pushes to `main` build with Google search and deploy to the existing Worker. You can also run the workflow manually from `main`. The workflow fetches the exact SHA-256 revision and verifies the release ZIP checksum.
