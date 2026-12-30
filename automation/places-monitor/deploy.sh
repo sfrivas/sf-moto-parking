@@ -1,8 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-project=sf-moto-parking
-region=us-west1
+project=${PROJECT_ID:?Set PROJECT_ID to the target Google Cloud project}
+region=${REGION:-us-west1}
 gcloud run deploy places-monitor --source=. --project="$project" --region="$region" \
   --service-account=places-monitor@$project.iam.gserviceaccount.com \
   --build-service-account=projects/$project/serviceAccounts/places-builder@$project.iam.gserviceaccount.com \

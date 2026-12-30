@@ -16,16 +16,20 @@ Each run publishes a Cloud Monitoring gauge labeled by calendar month and SKU. T
 
 ## Operations
 
+For a new project, a rebuild, or credentials, follow the [recovery guide](../../RESTORE.md). The commands below target the existing installation.
+
 Run from this directory with Python 3.11+ and an authenticated Google Cloud CLI. The GitHub workflow runs the Python tests. Cloud Run deployment is separate.
 
 ```sh
+export PROJECT_ID=sf-moto-parking REGION=us-west1
+bash setup.sh --check
 python3 -m unittest -v
 bash deploy.sh
 bash schedule.sh
-gcloud scheduler jobs run check-places-usage --location=us-west1 --project=sf-moto-parking
-gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="places-monitor" AND jsonPayload.monthly_usage:*' --project=sf-moto-parking --limit=3 --format='table(timestamp,jsonPayload)'
+gcloud scheduler jobs run check-places-usage --location="$REGION" --project="$PROJECT_ID"
+gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="places-monitor" AND jsonPayload.monthly_usage:*' --project="$PROJECT_ID" --limit=3 --format='table(timestamp,jsonPayload)'
 ```
 
-Run `python3 configure.py` only to create or update the metric and policy. It selects the currently signed-in Google user as recipient. Confirm the account first. No address is committed to the repository.
+Run `python3 configure.py` only to create or update the metric and policy. It selects the currently signed-in Google user as recipient unless you set ALERT_EMAIL. Confirm the account first. No address is committed to the repository.
 
 The project has separate service accounts for build (`places-builder`, Run Builder), job invocation (`places-scheduler`, Run Invoker on this service), and runtime (`places-monitor`, project custom role `placesUsageMonitor`). The runtime role can read and publish Monitoring data and update project quotas. The code updates only the two existing daily Places overrides. Check Cloud Scheduler and Cloud Run logs if a run fails. Pausing the job leaves the last daily limits in place, including zero if the allowance was exhausted. Before taking the service offline, set conservative fixed daily limits in Google Cloud.

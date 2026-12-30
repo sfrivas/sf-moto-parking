@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
-project=sf-moto-parking
-region=us-west1
+project=${PROJECT_ID:?Set PROJECT_ID to the target Google Cloud project}
+region=${REGION:-us-west1}
 account=places-scheduler@$project.iam.gserviceaccount.com
 job=check-places-usage
 url=$(gcloud run services describe places-monitor --region="$region" --project="$project" --format='value(status.url)')
