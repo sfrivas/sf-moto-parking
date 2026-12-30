@@ -63,7 +63,11 @@ Automatic search framing fits both coordinates up to zoom 19. Manual zoom goes t
 
 ## Update the existing Cloudflare Worker
 
-The live app uses Workers Static Assets. Git pushes do not deploy it. After local acceptance, use a production browser key restricted to the live Worker hostname and Google APIs above. Pass it as `VITE_GOOGLE_MAPS_API_KEY` in the build environment. Run `VITE_SEARCH_PROVIDER=google npm run package:pages` and verify the SHA-256 checksum as described below. The resulting static ZIP works for Workers too. Upload its contents to the existing `sf-moto-parking` Worker through Workers & Pages. Confirm the hostname before deploying. Verify the same searches on the live site. Keep the previous deployment available for rollback. The default `npm run package:pages` still produces a Photon release.
+The [live Worker](https://sf-moto-parking.stephenfrivas.workers.dev/) serves static files. The GitHub Actions workflow in `.github/workflows/worker.yml` tests pull requests with a placeholder key and runs a Wrangler dry run. Pushes to `main` build with Google search and deploy to the existing Worker. You can also run the workflow manually from `main`. The workflow fetches the exact SHA-256 revision and verifies the release ZIP checksum.
+
+The repository secrets are `VITE_GOOGLE_MAPS_API_KEY` (a browser key restricted to the live site and the two Google APIs), `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (Workers Scripts Write for the Cloudflare account). Only the deploy step receives the Cloudflare credentials. Never put the deployment token in a Vite variable.
+
+Check the Actions run, then test a place and a street address on the live site. To roll back, open the Worker’s **Deployments** tab, select the previous working version and choose **Rollback**. Revert the faulty change in Git before the next deployment.
 
 ## Alternative deployment on Cloudflare Pages Free
 
@@ -86,4 +90,4 @@ This runs the tests, builds with Photon via `.env.pages`, and creates `sf-moto-p
 2. Choose **Drag and drop your files**, enter `sf-moto-parking` if available, and upload `sf-moto-parking-pages.zip`. The file contains only the public site.
 3. Select **Deploy site** and open the assigned HTTPS address. Check autocomplete, parking filters, and satellite imagery.
 
-Git pushes alone do not deploy this site. For updates, build a new archive and use **Create a new deployment** in the same Pages project. Direct Upload also supports [external CI using Wrangler](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/). To roll back, open **Deployments**, find a known good production deployment and select **Rollback to this deployment**.
+The workflow above targets Workers only. For updates, build a new archive and use **Create a new deployment** in the same Pages project. Direct Upload also supports [external CI using Wrangler](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/). To roll back, open **Deployments**, find a known good production deployment and select **Rollback to this deployment**.

@@ -30,7 +30,7 @@ jobs:
       - name: Use Node 22
         run: |
           source "$NVM_DIR/nvm.sh"
-          nvm install
+          nvm install "$(cat .node-version)"
           echo "$(dirname "$(command -v node)")" >> "$GITHUB_PATH"
 
       - name: Install dependencies
