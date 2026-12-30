@@ -1,0 +1,5 @@
+{
+  "name": "sf-moto-parking",
+  "compatibility_date": "2026-05-03",
+  "assets": { "directory": "./dist" }
+}

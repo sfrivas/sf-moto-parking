@@ -1,0 +1,61 @@
+name: Test and deploy MotoPark SF
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  worker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the exact public SHA-256 revision
+        run: |
+          git init --object-format=sha256
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - name: Use Node 22
+        run: |
+          source "$NVM_DIR/nvm.sh"
+          nvm install
+          echo "$(dirname "$(command -v node)")" >> "$GITHUB_PATH"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test and build a Google release
+        env:
+          VITE_SEARCH_PROVIDER: google
+          VITE_GOOGLE_MAPS_API_KEY: ${{ github.ref == 'refs/heads/main' && secrets.VITE_GOOGLE_MAPS_API_KEY || 'test-only' }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/heads/main && "$VITE_GOOGLE_MAPS_API_KEY" == test-only ]]; then
+            echo "Missing production Google browser key"
+            exit 1
+          fi
+          npm run package:pages
+          sha256sum -c sf-moto-parking-pages.zip.sha256
+
+      - name: Validate Worker assets
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund wrangler@4.177.0
+          "$RUNNER_TEMP/tools/node_modules/.bin/wrangler" deploy --dry-run
+
+      - name: Publish static assets to the existing Worker
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: '"$RUNNER_TEMP/tools/node_modules/.bin/wrangler" deploy'
