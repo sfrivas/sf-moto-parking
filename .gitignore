@@ -15,3 +15,14 @@ __pycache__/
 /rex-sbx-setup/
 /*.zip
 /*.zip.sha256
+
+# Local cloud authentication exports
+**/.config/gcloud/
+**/.config/cloudflare/
+**/.config/gh/
+application_default_credentials.json
+credentials*.json
+*service-account*.json
+client_secret*.json
+gha-creds-*.json
+*.p12

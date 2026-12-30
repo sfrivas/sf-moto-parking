@@ -2,6 +2,8 @@
 
 Find the nearest motorcycle parking to a place or street address in San Francisco. This is a static Vite app using OpenLayers and local data. Local and Photon search need no API key. Google search requires a restricted browser key. Local search works without external services. The optional directions link opens Google Maps with the parking coordinates.
 
+[Restore a deployment or provision a new project](RESTORE.md)
+
 ## Run locally
 
 Use Node.js 20.19+ and npm. Run `npm ci` and `npm run dev`. Vite serves the app on port 5173 by default. For production, run `npm run build` and serve `dist/` from the root of any static HTTP server.

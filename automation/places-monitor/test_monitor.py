@@ -96,7 +96,7 @@ class UsageTest(unittest.TestCase):
         self.assertEqual(api.call_count, 1)
 
     def test_alert_opens_at_exact_limit_without_repeated_email(self):
-        policy = configure.policy("owner")
+        policy = configure.policy("owner", "test-project")
         condition = policy["conditions"][0]["conditionThreshold"]
         self.assertEqual(condition["comparison"], "COMPARISON_GT")
         self.assertEqual(condition["thresholdValue"], 9999)
